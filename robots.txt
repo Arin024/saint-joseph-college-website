@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://arin024.github.io/saint-joseph-college-website/sitemap.xml
