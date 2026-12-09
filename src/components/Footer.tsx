@@ -1,4 +1,4 @@
-import { COLLEGE_IDENTITY, COLLEGE_IMAGES } from '../data/collegeProfile';
+import { COLLEGE_IDENTITY } from '../data/collegeProfile';
 
 interface FooterProps {
   onOpenPortal: () => void;
@@ -12,8 +12,12 @@ export function Footer({ onOpenPortal }: FooterProps) {
           <div className="md:col-span-5">
             <div className="flex items-center gap-3 mb-4">
               <img
-                src={COLLEGE_IMAGES.crest}
+                src="/favicon-96x96.png"
                 alt="Saint Joseph Advanced College Crest"
+                width={40}
+                height={40}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-10 h-10 object-contain bg-white rounded-full p-0.5 shrink-0"
               />

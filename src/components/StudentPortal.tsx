@@ -11,7 +11,7 @@ import {
   Trash2,
   UserCheck,
 } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import {
   collection,
   deleteDoc,
@@ -45,7 +45,10 @@ import {
   sanitizeText,
   validateStringField,
 } from '../lib/validation';
-import { PortalAdminConsole } from './PortalAdminConsole';
+
+const PortalAdminConsole = lazy(() =>
+  import('./PortalAdminConsole').then((m) => ({ default: m.PortalAdminConsole }))
+);
 
 interface StudentPortalProps {
   onBackToWebsite: () => void;
@@ -105,8 +108,20 @@ interface AdmissionItem {
 type PortalTab = 'overview' | 'courses' | 'siwes' | 'profile' | 'admin';
 
 export function StudentPortal({ onBackToWebsite }: StudentPortalProps) {
-  const { user, authReady, isAdmin, signingIn, authError, signInWithGoogle, signOutUser } =
-    useAuth();
+  const {
+    user,
+    authReady,
+    isAdmin,
+    signingIn,
+    authError,
+    signInWithGoogle,
+    signOutUser,
+    ensureAuthInitialized,
+  } = useAuth();
+
+  useEffect(() => {
+    void ensureAuthInitialized();
+  }, [ensureAuthInitialized]);
 
   const [activeTab, setActiveTab] = useState<PortalTab>('overview');
   const [loadingPortal, setLoadingPortal] = useState(false);
@@ -1572,7 +1587,17 @@ export function StudentPortal({ onBackToWebsite }: StudentPortalProps) {
             )}
 
             {/* TAB: REGISTRAR / ADMIN CONSOLE */}
-            {activeTab === 'admin' && isAdmin && <PortalAdminConsole />}
+            {activeTab === 'admin' && isAdmin && (
+              <Suspense
+                fallback={
+                  <div className="bg-white border border-slate-200 rounded-xl p-6 text-sm text-slate-500">
+                    Loading Registrar Console...
+                  </div>
+                }
+              >
+                <PortalAdminConsole />
+              </Suspense>
+            )}
           </div>
         </div>
       </div>

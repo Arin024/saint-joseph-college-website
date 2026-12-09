@@ -131,13 +131,29 @@
       }
     </script>
 
+    <!-- Preload LCP Hero Campus Image -->
+    <link
+      rel="preload"
+      as="image"
+      href="/assets/college/campus_main_building.jpg"
+      fetchpriority="high"
+    />
+
     <!-- Curated Typography: Fraunces (Display), Plus Jakarta Sans (Body), IBM Plex Mono (Data) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased selection:bg-emerald-900 selection:text-white">
     <div id="root"></div>

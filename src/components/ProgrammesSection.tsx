@@ -1,5 +1,4 @@
 import { ArrowRight, BookOpen, Check } from 'lucide-react';
-import { motion } from 'motion/react';
 import { useState } from 'react';
 import { PROGRAMMES_DATA, ProgrammeInfo } from '../data/collegeProfile';
 import { ProgrammeName } from '../lib/validation';
@@ -126,12 +125,9 @@ export function ProgrammesSection({
           </div>
 
           {/* Selected Programme Syllabus & Outcomes Sheet */}
-          <motion.div
+          <div
             key={activeProgramme.id}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-xl p-5 sm:p-7"
+            className="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-xl p-5 sm:p-7 animate-fade-up"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
               <div>
@@ -205,7 +201,7 @@ export function ProgrammesSection({
                 ))}
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

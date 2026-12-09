@@ -38,6 +38,10 @@ export function FacilitiesClinicalSection() {
               <img
                 src={COLLEGE_IMAGES.examSession}
                 alt="Students seated in white clinical uniforms during an academic assessment"
+                width={800}
+                height={600}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
@@ -52,6 +56,10 @@ export function FacilitiesClinicalSection() {
               <img
                 src={COLLEGE_IMAGES.coveredWalkway}
                 alt="Covered walkway and classroom corridor on campus"
+                width={600}
+                height={800}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
@@ -66,6 +74,10 @@ export function FacilitiesClinicalSection() {
               <img
                 src={COLLEGE_IMAGES.frontageMural}
                 alt="College campus frontage and student healthcare mural in Sango Ota"
+                width={800}
+                height={600}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />

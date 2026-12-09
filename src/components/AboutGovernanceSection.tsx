@@ -1,4 +1,3 @@
-import { motion } from 'motion/react';
 import { COLLEGE_IDENTITY, PRINCIPAL_OFFICERS } from '../data/collegeProfile';
 
 function getInitials(name: string): string {
@@ -15,19 +14,13 @@ export function AboutGovernanceSection() {
     <section id="about" className="py-12 sm:py-16 lg:py-20 bg-slate-50 border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Editorial Motto Pull-Quote */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className="mb-12 py-6 sm:py-8 border-y border-slate-200 text-center max-w-3xl mx-auto"
-        >
+        <div className="mb-12 py-6 sm:py-8 border-y border-slate-200 text-center max-w-3xl mx-auto">
           <p className="text-xs font-medium text-[#15803D] mb-2">Institutional Ethos</p>
           <blockquote className="font-display italic text-xl sm:text-2xl lg:text-3xl text-[#0F2B5B] leading-snug">
             &ldquo;{COLLEGE_IDENTITY.motto} — Good health is the foundation of every family,
             community, and nation.&rdquo;
           </blockquote>
-        </motion.div>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Mission, Vision & Institutional Purpose */}

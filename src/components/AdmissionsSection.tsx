@@ -1,18 +1,7 @@
 import { CheckCircle2, Lock, Mail, MapPin, Phone } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
-import {
-  collection,
-  doc,
-  getDocs,
-  limit,
-  query,
-  serverTimestamp,
-  setDoc,
-  where,
-} from 'firebase/firestore';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { COLLEGE_IDENTITY, DEFAULT_NOTICES } from '../data/collegeProfile';
-import { OperationType, db, handleFirestoreError } from '../lib/firebase';
 import {
   BLUEPRINT_LIMITS,
   PROGRAMMES,
@@ -42,6 +31,8 @@ export function AdmissionsSection({
 }: AdmissionsSectionProps) {
   const { user, signInWithGoogle, signingIn } = useAuth();
   const [notices, setNotices] = useState<NoticeItem[]>(DEFAULT_NOTICES);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const noticesFetchedRef = useRef(false);
 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -68,9 +59,18 @@ export function AdmissionsSection({
   }, [user, fullName]);
 
   useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
     let active = true;
     async function loadNotices() {
+      if (noticesFetchedRef.current) return;
+      noticesFetchedRef.current = true;
       try {
+        const [{ collection, getDocs, limit, query, where }, { db }] = await Promise.all([
+          import('firebase/firestore'),
+          import('../lib/firebase'),
+        ]);
         const q = query(
           collection(db, 'notices'),
           where('isPublished', '==', true),
@@ -96,12 +96,24 @@ export function AdmissionsSection({
         });
         setNotices(liveNotices);
       } catch {
-        // Fallback silently to institutional default notices if network unavailable on public load
+        // Keep institutional default notices if network unavailable
       }
     }
-    void loadNotices();
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          void loadNotices();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '200px' }
+    );
+    observer.observe(el);
+
     return () => {
       active = false;
+      observer.disconnect();
     };
   }, []);
 
@@ -113,7 +125,9 @@ export function AdmissionsSection({
     if (!activeUser) {
       activeUser = await signInWithGoogle();
       if (!activeUser) {
-        setFormError('Google sign-in is required to verify your identity and track your admission application.');
+        setFormError(
+          'Google sign-in is required to verify your identity and track your admission application.'
+        );
         return;
       }
     }
@@ -134,7 +148,11 @@ export function AdmissionsSection({
     const validationErr =
       validateStringField('Full name', cleanName, BLUEPRINT_LIMITS.fullName) ||
       validateStringField('Phone number', cleanPhone, BLUEPRINT_LIMITS.phone) ||
-      validateStringField('Academic qualifications', cleanQual, BLUEPRINT_LIMITS.qualificationSummary) ||
+      validateStringField(
+        'Academic qualifications',
+        cleanQual,
+        BLUEPRINT_LIMITS.qualificationSummary
+      ) ||
       validateStringField('Personal statement', cleanStatement, BLUEPRINT_LIMITS.statement);
 
     if (validationErr) {
@@ -147,33 +165,44 @@ export function AdmissionsSection({
     const path = `admissions/${applicationId}`;
 
     try {
-      await setDoc(doc(db, 'admissions', applicationId), {
-        applicantUid: activeUser.uid,
-        fullName: cleanName,
-        email: sanitizeText(activeUser.email, BLUEPRINT_LIMITS.email.maxLength),
-        phone: cleanPhone,
-        programme,
-        qualificationSummary: cleanQual,
-        statement: cleanStatement,
-        status: 'submitted',
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-      setSubmittedAppId(applicationId);
-      setQualificationSummary('');
-      setStatement('');
-    } catch (err) {
-      if (err instanceof Error && err.message.includes('Missing or insufficient permissions')) {
-        handleFirestoreError(err, OperationType.CREATE, path);
+      const [{ doc, serverTimestamp, setDoc }, { OperationType, db, handleFirestoreError }] =
+        await Promise.all([import('firebase/firestore'), import('../lib/firebase')]);
+
+      try {
+        await setDoc(doc(db, 'admissions', applicationId), {
+          applicantUid: activeUser.uid,
+          fullName: cleanName,
+          email: sanitizeText(activeUser.email, BLUEPRINT_LIMITS.email.maxLength),
+          phone: cleanPhone,
+          programme,
+          qualificationSummary: cleanQual,
+          statement: cleanStatement,
+          status: 'submitted',
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        setSubmittedAppId(applicationId);
+        setQualificationSummary('');
+        setStatement('');
+      } catch (err) {
+        if (err instanceof Error && err.message.includes('Missing or insufficient permissions')) {
+          handleFirestoreError(err, OperationType.CREATE, path);
+        }
+        setFormError(
+          'Unable to submit application right now. Please try again or contact the Registrar.'
+        );
       }
-      setFormError('Unable to submit application right now. Please try again or contact the Registrar.');
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <section id="admissions" className="py-12 sm:py-16 lg:py-20 bg-slate-50 border-b border-slate-200">
+    <section
+      ref={sectionRef}
+      id="admissions"
+      className="py-12 sm:py-16 lg:py-20 bg-slate-50 border-b border-slate-200"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* 3-Step Admissions Pathway */}
         <div className="mb-10 grid grid-cols-1 md:grid-cols-3 border border-slate-200 rounded-xl bg-white divide-y md:divide-y-0 md:divide-x divide-slate-200">

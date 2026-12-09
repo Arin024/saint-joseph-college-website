@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { AboutGovernanceSection } from './components/AboutGovernanceSection';
 import { AdmissionsSection } from './components/AdmissionsSection';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -12,9 +12,12 @@ import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
 import { Navbar } from './components/Navbar';
 import { ProgrammesSection } from './components/ProgrammesSection';
-import { StudentPortal } from './components/StudentPortal';
 import { AuthProvider } from './context/AuthContext';
 import { ProgrammeName } from './lib/validation';
+
+const StudentPortal = lazy(() =>
+  import('./components/StudentPortal').then((m) => ({ default: m.StudentPortal }))
+);
 
 export default function App() {
   const [activeView, setActiveView] = useState<'website' | 'portal'>('website');
@@ -41,7 +44,15 @@ export default function App() {
 
           {activeView === 'portal' ? (
             <main className="flex-1">
-              <StudentPortal onBackToWebsite={() => setActiveView('website')} />
+              <Suspense
+                fallback={
+                  <div className="min-h-[75vh] flex items-center justify-center p-6 bg-slate-50">
+                    <p className="text-sm text-slate-600">Loading Student Portal...</p>
+                  </div>
+                }
+              >
+                <StudentPortal onBackToWebsite={() => setActiveView('website')} />
+              </Suspense>
             </main>
           ) : (
             <main className="flex-1">

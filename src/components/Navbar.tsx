@@ -1,6 +1,5 @@
 import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
-import { COLLEGE_IMAGES } from '../data/collegeProfile';
 import { useAuth } from '../context/AuthContext';
 
 interface NavbarProps {
@@ -43,10 +42,13 @@ export function Navbar({ activeView, onNavigateView }: NavbarProps) {
           className="flex items-center gap-2.5 sm:gap-3 whitespace-nowrap shrink-0 min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2B5B] rounded"
         >
           <img
-            src={COLLEGE_IMAGES.crest}
+            src="/favicon-96x96.png"
             alt="Saint Joseph Advanced College Crest"
+            width={36}
+            height={36}
+            decoding="async"
             referrerPolicy="no-referrer"
-            className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0"
+            className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0 rounded-full"
           />
           <span className="font-display text-base sm:text-lg font-semibold tracking-tight text-[#0F2B5B] whitespace-nowrap truncate">
             Saint Joseph College

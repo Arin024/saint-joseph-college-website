@@ -1,5 +1,4 @@
 import { ArrowRight, Building2 } from 'lucide-react';
-import { motion } from 'motion/react';
 import { useState } from 'react';
 import { COLLEGE_IDENTITY, COLLEGE_IMAGES } from '../data/collegeProfile';
 
@@ -18,12 +17,7 @@ export function HeroSection({ onOpenPortal }: HeroSectionProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-14 lg:pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
           {/* Left Column: Editorial Identity & Proposition */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-6 flex flex-col justify-between"
-          >
+          <div className="lg:col-span-6 flex flex-col justify-between animate-fade-up">
             <div>
               <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600 mb-5">
                 <span className="text-[#15803D] font-semibold">
@@ -81,20 +75,19 @@ export function HeroSection({ onOpenPortal }: HeroSectionProps) {
               </span>
               <span className="font-mono tabular-nums">Tel: {COLLEGE_IDENTITY.phone}</span>
             </div>
-          </motion.div>
+          </div>
 
           {/* Right Column: Layered Architectural Campus Composition */}
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-6 relative pb-0 sm:pb-6"
-          >
+          <div className="lg:col-span-6 relative pb-0 sm:pb-6 animate-fade-up-delayed">
             <div className="relative h-full min-h-[250px] sm:min-h-[340px] lg:min-h-[400px] rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">
               {!mainImageFailed ? (
                 <img
                   src={COLLEGE_IMAGES.mainBuilding}
                   alt="Saint Joseph Advanced College main campus building in Sango Ota, Ogun State"
+                  width={1027}
+                  height={630}
+                  fetchPriority="high"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   onError={() => setMainImageFailed(true)}
                   className="w-full h-full object-cover"
@@ -125,6 +118,10 @@ export function HeroSection({ onOpenPortal }: HeroSectionProps) {
                 <img
                   src={COLLEGE_IMAGES.examSession}
                   alt="Students in clinical attire during academic assessment"
+                  width={1040}
+                  height={780}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
@@ -136,7 +133,7 @@ export function HeroSection({ onOpenPortal }: HeroSectionProps) {
                 <p className="text-[10px] text-slate-500">Orderly Assessments</p>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
 
         {/* Full-Width 4-Column Academic Pillars Strip */}
