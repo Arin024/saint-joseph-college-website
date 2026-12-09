@@ -12,7 +12,7 @@ export function Footer({ onOpenPortal }: FooterProps) {
           <div className="md:col-span-5">
             <div className="flex items-center gap-3 mb-4">
               <img
-                src="/favicon-96x96.png"
+                src="./favicon-96x96.png"
                 alt="Saint Joseph Advanced College Crest"
                 width={40}
                 height={40}

@@ -9,6 +9,7 @@ export default defineConfig(({command, mode}) => {
     process.env.NODE_ENV = 'production';
   }
   return {
+    base: './',
     plugins: [
       react(),
       tailwindcss(),

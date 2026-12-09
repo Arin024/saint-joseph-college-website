@@ -65,11 +65,11 @@ export const COLLEGE_IDENTITY = {
 };
 
 export const COLLEGE_IMAGES = {
-  crest: '/assets/college/college_crest.png',
-  mainBuilding: '/assets/college/campus_main_building.jpg',
-  examSession: '/assets/college/students_exam_session.jpg',
-  coveredWalkway: '/assets/college/covered_walkway.jpg',
-  frontageMural: '/assets/college/campus_frontage_mural.jpg',
+  crest: './assets/college/college_crest.png',
+  mainBuilding: './assets/college/campus_main_building.jpg',
+  examSession: './assets/college/students_exam_session.jpg',
+  coveredWalkway: './assets/college/covered_walkway.jpg',
+  frontageMural: './assets/college/campus_frontage_mural.jpg',
 };
 
 export const PROGRAMMES_DATA: ProgrammeInfo[] = [

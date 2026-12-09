@@ -42,7 +42,7 @@ export function Navbar({ activeView, onNavigateView }: NavbarProps) {
           className="flex items-center gap-2.5 sm:gap-3 whitespace-nowrap shrink-0 min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2B5B] rounded"
         >
           <img
-            src="/favicon-96x96.png"
+            src="./favicon-96x96.png"
             alt="Saint Joseph Advanced College Crest"
             width={36}
             height={36}
