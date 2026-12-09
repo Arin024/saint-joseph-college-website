@@ -1,4 +1,5 @@
 import { ArrowRight, Building2 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useState } from 'react';
 import { COLLEGE_IDENTITY, COLLEGE_IMAGES } from '../data/collegeProfile';
 
@@ -7,16 +8,24 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({ onOpenPortal }: HeroSectionProps) {
-  const [imageFailed, setImageFailed] = useState(false);
+  const [mainImageFailed, setMainImageFailed] = useState(false);
 
   return (
-    <section id="top" className="bg-white border-b border-slate-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-14">
+    <section
+      id="top"
+      className="relative bg-gradient-to-b from-white via-white to-slate-50 border-b border-slate-200 overflow-hidden"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-14 lg:pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
           {/* Left Column: Editorial Identity & Proposition */}
-          <div className="lg:col-span-6 flex flex-col justify-between">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-6 flex flex-col justify-between"
+          >
             <div>
-              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600 mb-4">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600 mb-5">
                 <span className="text-[#15803D] font-semibold">
                   Motto: {COLLEGE_IDENTITY.motto}
                 </span>
@@ -27,25 +36,30 @@ export function HeroSection({ onOpenPortal }: HeroSectionProps) {
               </div>
 
               <h1
-                className="font-display font-semibold tracking-tight text-[#0F2B5B] leading-[1.12] mb-5"
+                className="font-display font-semibold tracking-tight text-[#0F2B5B] leading-[1.08] mb-5"
                 style={{
-                  fontSize: 'clamp(1.95rem, 3.6vw, 3.25rem)',
+                  fontSize: 'clamp(2rem, 3.8vw, 3.35rem)',
                   textWrap: 'balance',
                 }}
               >
-                Excellence in Health &amp; Management Sciences Education
+                Training Frontline Leaders in{' '}
+                <span className="italic font-medium text-[#15803D]">
+                  Health &amp; Management
+                </span>{' '}
+                Sciences
               </h1>
 
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl mb-7">
-                Saint Joseph Advanced College of Health and Management Sciences trains competent,
-                ethical, and compassionate healthcare professionals equipped for primary care,
-                clinical practice, and community health leadership.
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl mb-8">
+                Saint Joseph Advanced College of Health and Management Sciences delivers
+                hands-on clinical education, diagnostic laboratory training, and supervised
+                hospital rotations that prepare compassionate professionals for communities
+                across Nigeria.
               </p>
 
               <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
                 <a
                   href="#admissions"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#0F2B5B] text-white text-sm font-medium rounded-lg hover:bg-[#0B224D] transition-colors duration-150 whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#0F2B5B] text-white text-sm font-medium rounded-lg hover:bg-[#0B224D] transition-colors duration-150 whitespace-nowrap shrink-0"
                 >
                   <span>Apply for Admission</span>
                   <ArrowRight className="w-4 h-4" />
@@ -53,7 +67,7 @@ export function HeroSection({ onOpenPortal }: HeroSectionProps) {
                 <button
                   type="button"
                   onClick={onOpenPortal}
-                  className="inline-flex items-center justify-center px-5 py-3 border border-slate-300 text-slate-800 text-sm font-medium rounded-lg hover:bg-slate-50 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center justify-center px-5 py-3.5 border border-slate-300 bg-white text-slate-800 text-sm font-medium rounded-lg hover:bg-slate-50 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Student Portal Login
                 </button>
@@ -67,17 +81,22 @@ export function HeroSection({ onOpenPortal }: HeroSectionProps) {
               </span>
               <span className="font-mono tabular-nums">Tel: {COLLEGE_IDENTITY.phone}</span>
             </div>
-          </div>
+          </motion.div>
 
-          {/* Right Column: Authentic Campus Building Visual */}
-          <div className="lg:col-span-6">
-            <div className="relative h-full min-h-[240px] sm:min-h-[320px] lg:min-h-[380px] rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
-              {!imageFailed ? (
+          {/* Right Column: Layered Architectural Campus Composition */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-6 relative pb-0 sm:pb-6"
+          >
+            <div className="relative h-full min-h-[250px] sm:min-h-[340px] lg:min-h-[400px] rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">
+              {!mainImageFailed ? (
                 <img
                   src={COLLEGE_IMAGES.mainBuilding}
                   alt="Saint Joseph Advanced College main campus building in Sango Ota, Ogun State"
                   referrerPolicy="no-referrer"
-                  onError={() => setImageFailed(true)}
+                  onError={() => setMainImageFailed(true)}
                   className="w-full h-full object-cover"
                 />
               ) : (
@@ -89,55 +108,73 @@ export function HeroSection({ onOpenPortal }: HeroSectionProps) {
                   <p className="text-sm text-slate-600 mt-1">Sango Ota, Ogun State</p>
                 </div>
               )}
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 via-slate-950/45 to-transparent p-4 sm:p-6">
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-transparent p-5 sm:p-6">
                 <p className="text-xs font-medium text-emerald-300 mb-1">
-                  Main Academic Campus · Araromi, Sango Ota
+                  Araromi Campus · Sango Ota
                 </p>
-                <p className="text-xs sm:text-sm text-white/95 leading-snug">
-                  Dedicated health sciences, diagnostic, and computer laboratories alongside an
+                <p className="text-xs sm:text-sm text-white/95 max-w-md leading-snug sm:pl-44">
+                  Dedicated health sciences, diagnostic, and informatics laboratories alongside an
                   on-campus teaching clinic.
                 </p>
               </div>
             </div>
-          </div>
+
+            {/* Layered Secondary Inset Photo (Desktop/Tablet visual depth) */}
+            <div className="hidden sm:block absolute left-4 bottom-0 w-40 rounded-xl overflow-hidden border-2 border-white shadow-md bg-white">
+              <div className="aspect-[4/3] overflow-hidden bg-slate-100">
+                <img
+                  src={COLLEGE_IMAGES.examSession}
+                  alt="Students in clinical attire during academic assessment"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="px-2.5 py-1.5 bg-white">
+                <p className="text-[11px] font-semibold text-[#0F2B5B] leading-tight">
+                  Clinical Discipline
+                </p>
+                <p className="text-[10px] text-slate-500">Orderly Assessments</p>
+              </div>
+            </div>
+          </motion.div>
         </div>
 
-        {/* Full-Width 4-Column Public Academic Snapshot Strip */}
-        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-slate-200 rounded-xl bg-slate-50 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+        {/* Full-Width 4-Column Academic Pillars Strip */}
+        <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-slate-200 rounded-xl bg-white divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
           <div className="p-4 sm:p-5">
             <p className="text-xs text-slate-500 mb-1">Academic Heritage</p>
-            <p className="text-base sm:text-lg font-semibold tabular-nums text-[#0F2B5B]">
+            <p className="font-display text-lg font-semibold tabular-nums text-[#0F2B5B]">
               Established 2020
             </p>
-            <p className="text-xs text-slate-600 mt-0.5">
+            <p className="text-xs text-slate-600 mt-1">
               Serving Sango Ota &amp; Ogun State
             </p>
           </div>
           <div className="p-4 sm:p-5">
             <p className="text-xs text-slate-500 mb-1">Health Programmes</p>
-            <p className="text-base sm:text-lg font-semibold tabular-nums text-[#0F2B5B]">
+            <p className="font-display text-lg font-semibold tabular-nums text-[#0F2B5B]">
               4 Career Pathways
             </p>
-            <p className="text-xs text-slate-600 mt-0.5">
+            <p className="text-xs text-slate-600 mt-1">
               Family Health &amp; Community Health
             </p>
           </div>
           <div className="p-4 sm:p-5">
             <p className="text-xs text-slate-500 mb-1">Clinical Rotations</p>
-            <p className="text-base sm:text-lg font-semibold tabular-nums text-[#0F2B5B]">
+            <p className="font-display text-lg font-semibold tabular-nums text-[#0F2B5B]">
               8 Teaching Affiliates
             </p>
-            <p className="text-xs text-slate-600 mt-0.5">
+            <p className="text-xs text-slate-600 mt-1">
               Partner hospitals &amp; clinics across Ogun State
             </p>
           </div>
           <div className="p-4 sm:p-5">
-            <p className="text-xs text-slate-500 mb-1">Campus Training</p>
-            <p className="text-base sm:text-lg font-semibold text-[#15803D]">
+            <p className="text-xs text-slate-500 mb-1">Practical Training</p>
+            <p className="font-display text-lg font-semibold text-[#15803D]">
               Labs &amp; School Clinic
             </p>
-            <p className="text-xs text-slate-600 mt-0.5">
-              Hands-on diagnostic &amp; clinical instruction
+            <p className="text-xs text-slate-600 mt-1">
+              Hands-on diagnostic &amp; primary care exposure
             </p>
           </div>
         </div>

@@ -1,3 +1,5 @@
+import { MapPin } from 'lucide-react';
+import { useState } from 'react';
 import {
   CAMPUS_FACILITIES,
   CLINICAL_PARTNERS,
@@ -6,6 +8,12 @@ import {
 } from '../data/collegeProfile';
 
 export function FacilitiesClinicalSection() {
+  const [typeFilter, setTypeFilter] = useState<'All' | 'Hospital' | 'Clinic' | 'Medical Center'>('All');
+
+  const visiblePartners = CLINICAL_PARTNERS.filter((partner) =>
+    typeFilter === 'All' ? true : partner.type === typeFilter
+  );
+
   return (
     <section id="facilities" className="py-12 sm:py-16 lg:py-20 bg-slate-50 border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -23,7 +31,7 @@ export function FacilitiesClinicalSection() {
           </p>
         </div>
 
-        {/* Authentic Campus Photography Showcase */}
+        {/* Authentic Campus Photography Bento Spread */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5 mb-10">
           <figure className="md:col-span-5 bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col">
             <div className="aspect-[4/3] bg-slate-100 overflow-hidden">
@@ -73,7 +81,7 @@ export function FacilitiesClinicalSection() {
           {CAMPUS_FACILITIES.map((facility, idx) => (
             <div
               key={facility.title}
-              className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6"
+              className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 hover:border-slate-300 transition-colors"
             >
               <p className="text-xs font-mono text-[#15803D] mb-2">
                 0{idx + 1}.
@@ -88,7 +96,7 @@ export function FacilitiesClinicalSection() {
           ))}
         </div>
 
-        {/* Student Experience & Clinical Training Network */}
+        {/* Student Experience & Interactive Clinical Affiliate Network */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 sm:p-6">
             <h3 className="font-display text-xl font-semibold text-[#0F2B5B] mb-4">
@@ -110,26 +118,47 @@ export function FacilitiesClinicalSection() {
           </div>
 
           <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-5 sm:p-6">
-            <div className="mb-5">
-              <h3 className="font-display text-xl font-semibold text-[#0F2B5B]">
-                Clinical Training Affiliate Network
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                Students gain supervised hospital and clinic experience across partner healthcare
-                institutions in Ogun State.
-              </p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+              <div>
+                <h3 className="font-display text-xl font-semibold text-[#0F2B5B]">
+                  Clinical Training Affiliate Network
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                  Supervised clinical rotations across partner hospitals and clinics in Ogun State.
+                </p>
+              </div>
+
+              <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg self-start shrink-0">
+                {(['All', 'Hospital', 'Clinic', 'Medical Center'] as const).map((type) => (
+                  <button
+                    key={type}
+                    type="button"
+                    onClick={() => setTypeFilter(type)}
+                    className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      typeFilter === type
+                        ? 'bg-white text-[#0F2B5B] shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {type}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {CLINICAL_PARTNERS.map((partner) => (
+              {visiblePartners.map((partner) => (
                 <div
                   key={partner.sn}
-                  className="p-3.5 rounded-lg bg-slate-50 border border-slate-200"
+                  className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 flex items-start gap-2.5"
                 >
-                  <p className="text-sm font-semibold text-slate-900">{partner.name}</p>
-                  <p className="text-xs text-slate-600 mt-0.5">
-                    {partner.type} · {partner.location}
-                  </p>
+                  <MapPin className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">{partner.name}</p>
+                    <p className="text-xs text-slate-600 mt-0.5">
+                      {partner.type} · {partner.location}
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>

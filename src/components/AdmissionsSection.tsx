@@ -175,6 +175,31 @@ export function AdmissionsSection({
   return (
     <section id="admissions" className="py-12 sm:py-16 lg:py-20 bg-slate-50 border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* 3-Step Admissions Pathway */}
+        <div className="mb-10 grid grid-cols-1 md:grid-cols-3 border border-slate-200 rounded-xl bg-white divide-y md:divide-y-0 md:divide-x divide-slate-200">
+          <div className="p-5">
+            <p className="text-xs font-mono text-[#15803D] mb-1">Step 01</p>
+            <h3 className="text-sm font-semibold text-[#0F2B5B]">Choose Your Track</h3>
+            <p className="text-xs text-slate-600 mt-1">
+              Select from Family Health Care Technician, CHEW, or Diploma pathways.
+            </p>
+          </div>
+          <div className="p-5">
+            <p className="text-xs font-mono text-[#15803D] mb-1">Step 02</p>
+            <h3 className="text-sm font-semibold text-[#0F2B5B]">Submit Verified Form</h3>
+            <p className="text-xs text-slate-600 mt-1">
+              Verify your Google identity and submit your academic credentials online.
+            </p>
+          </div>
+          <div className="p-5">
+            <p className="text-xs font-mono text-[#15803D] mb-1">Step 03</p>
+            <h3 className="text-sm font-semibold text-[#0F2B5B]">Track in Student Portal</h3>
+            <p className="text-xs text-slate-600 mt-1">
+              Follow Registrar review status and complete onboarding directly in the portal.
+            </p>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left Column: College Notices & Direct Contact */}
           <div className="lg:col-span-5 space-y-6 sm:space-y-8">

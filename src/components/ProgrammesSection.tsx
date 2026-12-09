@@ -1,4 +1,5 @@
 import { ArrowRight, BookOpen, Check } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useState } from 'react';
 import { PROGRAMMES_DATA, ProgrammeInfo } from '../data/collegeProfile';
 import { ProgrammeName } from '../lib/validation';
@@ -21,6 +22,11 @@ export function ProgrammesSection({
 
   const activeProgramme: ProgrammeInfo =
     visibleProgrammes.find((p) => p.id === selectedId) || visibleProgrammes[0];
+
+  const totalCoreUnits = activeProgramme.sampleCourses.reduce(
+    (sum, course) => sum + course.units,
+    0
+  );
 
   return (
     <section id="programmes" className="py-12 sm:py-16 lg:py-20 bg-white border-b border-slate-200">
@@ -80,7 +86,7 @@ export function ProgrammesSection({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* Programme Selector List */}
           <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
-            {visibleProgrammes.map((prog) => {
+            {visibleProgrammes.map((prog, index) => {
               const isSelected = prog.id === activeProgramme.id;
               return (
                 <button
@@ -93,14 +99,23 @@ export function ProgrammesSection({
                       : 'bg-slate-50 border-slate-200 text-slate-900 hover:bg-slate-100/80'
                   }`}
                 >
-                  <div
-                    className={`text-xs mb-1 flex flex-wrap items-center gap-1.5 ${
-                      isSelected ? 'text-emerald-300' : 'text-[#15803D]'
-                    }`}
-                  >
-                    <span>{prog.category}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{prog.duration}</span>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <div
+                      className={`text-xs flex flex-wrap items-center gap-1.5 ${
+                        isSelected ? 'text-emerald-300' : 'text-[#15803D]'
+                      }`}
+                    >
+                      <span>{prog.category}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{prog.duration}</span>
+                    </div>
+                    <span
+                      className={`font-mono text-xs tabular-nums ${
+                        isSelected ? 'text-slate-300' : 'text-slate-400'
+                      }`}
+                    >
+                      0{index + 1}
+                    </span>
                   </div>
                   <h3 className="text-base sm:text-lg font-semibold leading-snug">
                     {prog.displayTitle}
@@ -110,8 +125,14 @@ export function ProgrammesSection({
             })}
           </div>
 
-          {/* Selected Programme Detail & Core Modules */}
-          <div className="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-xl p-5 sm:p-7">
+          {/* Selected Programme Syllabus & Outcomes Sheet */}
+          <motion.div
+            key={activeProgramme.id}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-xl p-5 sm:p-7"
+          >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
               <div>
                 <div className="text-xs font-medium text-[#15803D] mb-1">
@@ -149,7 +170,7 @@ export function ProgrammesSection({
               </ul>
             </div>
 
-            {/* Responsive Core Coursework List (Fits cleanly on mobile without horizontal scrolling) */}
+            {/* Responsive Core Coursework List */}
             <div className="mt-7 bg-white border border-slate-200 rounded-lg overflow-hidden">
               <div className="px-4 py-3 bg-slate-100/70 border-b border-slate-200 flex items-center justify-between">
                 <div className="flex items-center gap-2 text-xs font-semibold text-[#0F2B5B]">
@@ -157,7 +178,7 @@ export function ProgrammesSection({
                   <span>Core Curriculum Modules</span>
                 </div>
                 <span className="text-xs text-slate-500 font-mono tabular-nums">
-                  {activeProgramme.sampleCourses.length} Modules
+                  {activeProgramme.sampleCourses.length} Modules · {totalCoreUnits} Units
                 </span>
               </div>
 
@@ -184,7 +205,7 @@ export function ProgrammesSection({
                 ))}
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>
