@@ -33,7 +33,7 @@ export const PROGRAMMES = [
 
 export type ProgrammeName = (typeof PROGRAMMES)[number];
 
-export const STUDENT_LEVELS = ['Year 1', 'Year 2', 'ND I', 'ND II'] as const;
+export const STUDENT_LEVELS = ['Year 1', 'Year 2', 'Year 3', 'ND I', 'ND II'] as const;
 export type StudentLevel = (typeof STUDENT_LEVELS)[number];
 
 export function sanitizeText(value: string, maxLength: number): string {

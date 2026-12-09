@@ -78,7 +78,7 @@ export const PROGRAMMES_DATA: ProgrammeInfo[] = [
     name: 'Family Health Care Technician',
     displayTitle: 'Family Health Care Technician',
     category: 'Certificate & Technician',
-    duration: '2 Years · Full-Time',
+    duration: '3 Years · Full-Time',
     focus:
       'Hands-on training in family and primary healthcare support, health promotion, maternal and child health, and first-line clinical care.',
     highlights: [

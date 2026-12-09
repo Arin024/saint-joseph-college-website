@@ -76,7 +76,7 @@ service cloud.firestore {
         data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
         data.matricNumber is string && data.matricNumber.size() >= 3 && data.matricNumber.size() <= 40 && data.matricNumber.matches('^[A-Z0-9\\-/]+$') &&
         isValidProgramme(data.programme) &&
-        data.level in ['Year 1', 'Year 2', 'ND I', 'ND II'] &&
+        data.level in ['Year 1', 'Year 2', 'Year 3', 'ND I', 'ND II'] &&
         data.academicSession is string && data.academicSession.size() >= 4 && data.academicSession.size() <= 20 &&
         data.enrollmentStatus in ['pending_verification', 'active', 'clinical_placement', 'graduated'] &&
         data.siwesFacility is string && data.siwesFacility.size() >= 2 && data.siwesFacility.size() <= 120 &&

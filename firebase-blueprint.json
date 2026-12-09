@@ -61,7 +61,7 @@
         },
         "level": {
           "type": "string",
-          "enum": ["Year 1", "Year 2", "ND I", "ND II"]
+          "enum": ["Year 1", "Year 2", "Year 3", "ND I", "ND II"]
         },
         "academicSession": {
           "type": "string",
