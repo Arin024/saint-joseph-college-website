@@ -1,0 +1,6 @@
+{
+  "name": "Saint Joseph Advanced College of Health and Management Sciences",
+  "description": "Official institutional website, academic programmes directory, admissions portal, and secure student portal for Saint Joseph Advanced College of Health and Management Sciences, Sango Ota, Ogun State.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,451 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized college administrator or registrar record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["provost", "registrar", "academics_head", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Non-PII academic profile for an enrolled student.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "matricNumber": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9\\-/]+$"
+        },
+        "programme": {
+          "type": "string",
+          "enum": [
+            "Family Health Care Technician",
+            "Community Health Extension Worker (CHEW)",
+            "ND in Family Health Care Technology",
+            "ND in Community Health"
+          ]
+        },
+        "level": {
+          "type": "string",
+          "enum": ["Year 1", "Year 2", "ND I", "ND II"]
+        },
+        "academicSession": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "enrollmentStatus": {
+          "type": "string",
+          "enum": ["pending_verification", "active", "clinical_placement", "graduated"]
+        },
+        "siwesFacility": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "advisorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "fullName",
+        "matricNumber",
+        "programme",
+        "level",
+        "academicSession",
+        "enrollmentStatus",
+        "siwesFacility",
+        "advisorName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudentPrivateInfo": {
+      "title": "StudentPrivateInfo",
+      "description": "Isolated PII contact and next-of-kin record for a student.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 30
+        },
+        "residentialAddress": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 240
+        },
+        "nextOfKinName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "nextOfKinPhone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 30
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "phone",
+        "residentialAddress",
+        "nextOfKinName",
+        "nextOfKinPhone",
+        "updatedAt"
+      ]
+    },
+    "CourseEnrollment": {
+      "title": "CourseEnrollment",
+      "description": "Student course registration and continuous assessment record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "courseCode": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9 ]+$"
+        },
+        "courseTitle": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "creditUnits": {
+          "type": "integer"
+        },
+        "semester": {
+          "type": "string",
+          "enum": ["First Semester", "Second Semester"]
+        },
+        "caScore": {
+          "type": "number"
+        },
+        "examScore": {
+          "type": "number"
+        },
+        "totalScore": {
+          "type": "number"
+        },
+        "grade": {
+          "type": "string",
+          "enum": ["A", "B", "C", "D", "E", "F", "Pending"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["registered", "completed", "dropped"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "courseCode",
+        "courseTitle",
+        "creditUnits",
+        "semester",
+        "caScore",
+        "examScore",
+        "totalScore",
+        "grade",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiwesLogEntry": {
+      "title": "SiwesLogEntry",
+      "description": "Supervised clinical placement and SIWES rotation log entry.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "facility": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "supervisorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "logDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "hoursLogged": {
+          "type": "number"
+        },
+        "clinicalUnit": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600
+        },
+        "status": {
+          "type": "string",
+          "enum": ["submitted", "verified", "revision_needed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "facility",
+        "supervisorName",
+        "logDate",
+        "hoursLogged",
+        "clinicalUnit",
+        "summary",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdmissionApplication": {
+      "title": "AdmissionApplication",
+      "description": "Prospective student admission application and inquiry.",
+      "type": "object",
+      "properties": {
+        "applicantUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 30
+        },
+        "programme": {
+          "type": "string",
+          "enum": [
+            "Family Health Care Technician",
+            "Community Health Extension Worker (CHEW)",
+            "ND in Family Health Care Technology",
+            "ND in Community Health"
+          ]
+        },
+        "qualificationSummary": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 400
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["submitted", "under_review", "admitted", "declined"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "applicantUid",
+        "fullName",
+        "email",
+        "phone",
+        "programme",
+        "qualificationSummary",
+        "statement",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CollegeNotice": {
+      "title": "CollegeNotice",
+      "description": "Official college announcement or academic calendar notice.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Academic Calendar", "Clinical & SIWES", "Examinations", "Admissions"]
+        },
+        "body": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1200
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "body",
+        "authorName",
+        "authorUid",
+        "isPublished",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator records."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Student non-PII academic profiles keyed by auth UID."
+    },
+    "/students/{studentId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/StudentPrivateInfo" },
+      "description": "Isolated PII contact details for a student."
+    },
+    "/students/{studentId}/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/CourseEnrollment" },
+      "description": "Student course registrations and grades."
+    },
+    "/students/{studentId}/siwesLogs/{logId}": {
+      "schema": { "$ref": "#/entities/SiwesLogEntry" },
+      "description": "Student SIWES and clinical placement rotation logs."
+    },
+    "/admissions/{applicationId}": {
+      "schema": { "$ref": "#/entities/AdmissionApplication" },
+      "description": "Prospective student admissions applications."
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/CollegeNotice" },
+      "description": "Official college academic and clinical notices."
+    }
+  }
+}

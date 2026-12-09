@@ -1,0 +1,381 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.size() >= 5 && email.size() <= 160 && email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'christianarinze024@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidProgramme(prog) {
+      return prog in [
+        'Family Health Care Technician',
+        'Community Health Extension Worker (CHEW)',
+        'ND in Family Health Care Technology',
+        'ND in Community Health'
+      ];
+    }
+
+    // Entity Validation Blueprints
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'role', 'createdAt']) &&
+        isValidId(data.uid) &&
+        isValidEmail(data.email) &&
+        data.role in ['provost', 'registrar', 'academics_head', 'admin'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidStudentProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'fullName', 'matricNumber', 'programme', 'level',
+          'academicSession', 'enrollmentStatus', 'siwesFacility', 'advisorName',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'fullName', 'matricNumber', 'programme', 'level',
+          'academicSession', 'enrollmentStatus', 'siwesFacility', 'advisorName',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+        data.matricNumber is string && data.matricNumber.size() >= 3 && data.matricNumber.size() <= 40 && data.matricNumber.matches('^[A-Z0-9\\-/]+$') &&
+        isValidProgramme(data.programme) &&
+        data.level in ['Year 1', 'Year 2', 'ND I', 'ND II'] &&
+        data.academicSession is string && data.academicSession.size() >= 4 && data.academicSession.size() <= 20 &&
+        data.enrollmentStatus in ['pending_verification', 'active', 'clinical_placement', 'graduated'] &&
+        data.siwesFacility is string && data.siwesFacility.size() >= 2 && data.siwesFacility.size() <= 120 &&
+        data.advisorName is string && data.advisorName.size() >= 2 && data.advisorName.size() <= 100 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStudentPrivateInfo(data) {
+      return data.keys().hasAll([
+          'uid', 'email', 'phone', 'residentialAddress',
+          'nextOfKinName', 'nextOfKinPhone', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'email', 'phone', 'residentialAddress',
+          'nextOfKinName', 'nextOfKinPhone', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        isValidEmail(data.email) &&
+        data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 30 &&
+        data.residentialAddress is string && data.residentialAddress.size() >= 5 && data.residentialAddress.size() <= 240 &&
+        data.nextOfKinName is string && data.nextOfKinName.size() >= 2 && data.nextOfKinName.size() <= 120 &&
+        data.nextOfKinPhone is string && data.nextOfKinPhone.size() >= 7 && data.nextOfKinPhone.size() <= 30 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCourseEnrollment(data) {
+      return data.keys().hasAll([
+          'uid', 'courseCode', 'courseTitle', 'creditUnits', 'semester',
+          'caScore', 'examScore', 'totalScore', 'grade', 'status',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'courseCode', 'courseTitle', 'creditUnits', 'semester',
+          'caScore', 'examScore', 'totalScore', 'grade', 'status',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.courseCode is string && data.courseCode.size() >= 3 && data.courseCode.size() <= 20 && data.courseCode.matches('^[A-Z0-9 ]+$') &&
+        data.courseTitle is string && data.courseTitle.size() >= 3 && data.courseTitle.size() <= 120 &&
+        data.creditUnits is int && data.creditUnits >= 1 && data.creditUnits <= 6 &&
+        data.semester in ['First Semester', 'Second Semester'] &&
+        data.caScore is number && data.caScore >= 0 && data.caScore <= 40 &&
+        data.examScore is number && data.examScore >= 0 && data.examScore <= 60 &&
+        data.totalScore is number && data.totalScore >= 0 && data.totalScore <= 100 &&
+        data.grade in ['A', 'B', 'C', 'D', 'E', 'F', 'Pending'] &&
+        data.status in ['registered', 'completed', 'dropped'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSiwesLogEntry(data) {
+      return data.keys().hasAll([
+          'uid', 'facility', 'supervisorName', 'logDate', 'hoursLogged',
+          'clinicalUnit', 'summary', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'facility', 'supervisorName', 'logDate', 'hoursLogged',
+          'clinicalUnit', 'summary', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.facility is string && data.facility.size() >= 3 && data.facility.size() <= 120 &&
+        data.supervisorName is string && data.supervisorName.size() >= 2 && data.supervisorName.size() <= 100 &&
+        data.logDate is string && data.logDate.size() >= 8 && data.logDate.size() <= 20 &&
+        data.hoursLogged is number && data.hoursLogged >= 1 && data.hoursLogged <= 24 &&
+        data.clinicalUnit is string && data.clinicalUnit.size() >= 2 && data.clinicalUnit.size() <= 100 &&
+        data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 600 &&
+        data.status in ['submitted', 'verified', 'revision_needed'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdmissionApplication(data) {
+      return data.keys().hasAll([
+          'applicantUid', 'fullName', 'email', 'phone', 'programme',
+          'qualificationSummary', 'statement', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'applicantUid', 'fullName', 'email', 'phone', 'programme',
+          'qualificationSummary', 'statement', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.applicantUid) &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+        isValidEmail(data.email) &&
+        data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 30 &&
+        isValidProgramme(data.programme) &&
+        data.qualificationSummary is string && data.qualificationSummary.size() >= 5 && data.qualificationSummary.size() <= 400 &&
+        data.statement is string && data.statement.size() >= 10 && data.statement.size() <= 1000 &&
+        data.status in ['submitted', 'under_review', 'admitted', 'declined'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCollegeNotice(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'body', 'authorName', 'authorUid',
+          'isPublished', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'category', 'body', 'authorName', 'authorUid',
+          'isPublished', 'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 160 &&
+        data.category in ['Academic Calendar', 'Clinical & SIWES', 'Examinations', 'Admissions'] &&
+        data.body is string && data.body.size() >= 10 && data.body.size() <= 1200 &&
+        data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 100 &&
+        isValidId(data.authorUid) &&
+        data.isPublished is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // 1. Admins collection
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(adminId) && isValidAdminRecord(incoming()) && incoming().uid == adminId && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(adminId) && isValidAdminRecord(incoming()) && incoming().uid == existing().uid && incoming().createdAt == existing().createdAt && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
+      allow delete: if isAdmin() && isValidId(adminId);
+    }
+
+    // 2. Students non-PII academic profiles
+    match /students/{studentId} {
+      allow get: if isValidId(studentId) && (isOwner(studentId) || isAdmin());
+      allow list: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isVerifiedUser() &&
+        isValidId(studentId) &&
+        isValidStudentProfile(incoming()) &&
+        incoming().uid == studentId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (isOwner(studentId) && incoming().enrollmentStatus == 'pending_verification')
+        );
+      allow update: if isVerifiedUser() &&
+        isValidId(studentId) &&
+        isValidStudentProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'matricNumber', 'programme', 'level', 'academicSession', 'enrollmentStatus', 'siwesFacility', 'advisorName', 'updatedAt'])) ||
+          (
+            isOwner(studentId) &&
+            existing().enrollmentStatus != 'graduated' &&
+            incoming().enrollmentStatus == existing().enrollmentStatus &&
+            incoming().matricNumber == existing().matricNumber &&
+            incoming().academicSession == existing().academicSession &&
+            incoming().advisorName == existing().advisorName &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'programme', 'level', 'siwesFacility', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(studentId);
+
+      // 3. Isolated Student PII subcollection
+      match /private/{docId} {
+        allow get: if isValidId(studentId) && docId == 'info' && (isOwner(studentId) || isAdmin());
+        allow list: if false;
+        allow create: if isVerifiedUser() &&
+          isValidId(studentId) &&
+          docId == 'info' &&
+          isValidStudentPrivateInfo(incoming()) &&
+          (isOwner(studentId) || isAdmin()) &&
+          incoming().uid == studentId &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/students/$(studentId));
+        allow update: if isVerifiedUser() &&
+          isValidId(studentId) &&
+          docId == 'info' &&
+          isValidStudentPrivateInfo(incoming()) &&
+          (isOwner(studentId) || isAdmin()) &&
+          incoming().uid == existing().uid &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/students/$(studentId)) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['email', 'phone', 'residentialAddress', 'nextOfKinName', 'nextOfKinPhone', 'updatedAt']);
+        allow delete: if isAdmin() && isValidId(studentId) && docId == 'info';
+      }
+
+      // 4. Student Course Enrollments & Grades
+      match /courses/{courseId} {
+        allow get: if isValidId(studentId) && isValidId(courseId) && (isOwner(studentId) || isAdmin());
+        allow list: if isAdmin() || (isOwner(studentId) && resource.data.uid == request.auth.uid);
+        allow create: if isVerifiedUser() &&
+          isValidId(studentId) &&
+          isValidId(courseId) &&
+          isValidCourseEnrollment(incoming()) &&
+          incoming().uid == studentId &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/students/$(studentId)) &&
+          (
+            isAdmin() ||
+            (
+              isOwner(studentId) &&
+              incoming().caScore == 0 &&
+              incoming().examScore == 0 &&
+              incoming().totalScore == 0 &&
+              incoming().grade == 'Pending' &&
+              incoming().status == 'registered'
+            )
+          );
+        allow update: if isVerifiedUser() &&
+          isValidId(studentId) &&
+          isValidId(courseId) &&
+          isValidCourseEnrollment(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/students/$(studentId)) &&
+          (
+            (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['caScore', 'examScore', 'totalScore', 'grade', 'status', 'updatedAt'])) ||
+            (
+              isOwner(studentId) &&
+              existing().status == 'registered' &&
+              incoming().status == 'dropped' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            )
+          );
+        allow delete: if isAdmin() && isValidId(studentId) && isValidId(courseId);
+      }
+
+      // 5. Student SIWES & Clinical Placement Logs
+      match /siwesLogs/{logId} {
+        allow get: if isValidId(studentId) && isValidId(logId) && (isOwner(studentId) || isAdmin());
+        allow list: if isAdmin() || (isOwner(studentId) && resource.data.uid == request.auth.uid);
+        allow create: if isVerifiedUser() &&
+          isValidId(studentId) &&
+          isValidId(logId) &&
+          isValidSiwesLogEntry(incoming()) &&
+          incoming().uid == studentId &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/students/$(studentId)) &&
+          (
+            isAdmin() ||
+            (isOwner(studentId) && incoming().status == 'submitted')
+          );
+        allow update: if isVerifiedUser() &&
+          isValidId(studentId) &&
+          isValidId(logId) &&
+          isValidSiwesLogEntry(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/students/$(studentId)) &&
+          (
+            (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+            (
+              isOwner(studentId) &&
+              existing().status != 'verified' &&
+              incoming().status == 'submitted' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['facility', 'supervisorName', 'logDate', 'hoursLogged', 'clinicalUnit', 'summary', 'status', 'updatedAt'])
+            )
+          );
+        allow delete: if (isAdmin() || (isOwner(studentId) && existing().status != 'verified')) && isValidId(studentId) && isValidId(logId);
+      }
+    }
+
+    // 6. Prospective Student Admissions Applications
+    match /admissions/{applicationId} {
+      allow get: if isValidId(applicationId) && isSignedIn() && (existing().applicantUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (isAdmin() || resource.data.applicantUid == request.auth.uid);
+      allow create: if isVerifiedUser() &&
+        isValidId(applicationId) &&
+        isValidAdmissionApplication(incoming()) &&
+        incoming().applicantUid == request.auth.uid &&
+        incoming().status == 'submitted' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(applicationId) &&
+        isValidAdmissionApplication(incoming()) &&
+        incoming().applicantUid == existing().applicantUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(applicationId);
+    }
+
+    // 7. Official College Notices
+    match /notices/{noticeId} {
+      allow get: if isValidId(noticeId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(noticeId) &&
+        isValidCollegeNotice(incoming()) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(noticeId) &&
+        isValidCollegeNotice(incoming()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'body', 'isPublished', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(noticeId);
+    }
+  }
+}
